@@ -146,7 +146,7 @@ document.addEventListener('input',e=>{const t=e.target,d=t.dataset;calm();
   if(d.k){g[d.k][d.r][d.c]=t.value;return sums()}
   g.names[+t.id[1]]=t.value;heads();sums()});
 document.addEventListener('keydown',e=>{if(e.key!='Enter'||e.target.type!='text')return;const a=[...document.querySelectorAll('table input')],x=a[a.indexOf(e.target)+1];if(x){e.preventDefault();x.focus()}});
-$('new').addEventListener('click',()=>{if(!ask&&filled()){ask=true;$('new').textContent='Ablegen und neu?';return}if(filled())keep(true);calm();put(null)});
+$('new').addEventListener('click',()=>{if(!ask&&filled()){ask=true;$('new').textContent='Nochmal tippen';return}if(filled())keep(true);calm();put(null)});
 function boot(d){
   let s=d&&d.names?d:null;
   if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -160,4 +160,17 @@ for(const e of['scroll','resize']){addEventListener(e,follow,{passive:true});vv?
 const hot=window.claude?.hot;hot?.snapshot?.(()=>g);
 if(hot?.ready)hot.ready(boot);else boot(hot?.data);
 follow();
-}</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script></body></html>
+}</script><button id="upd" hidden style="position:fixed;left:16px;right:16px;bottom:max(16px,env(safe-area-inset-bottom));z-index:9;background:var(--btn);color:#fff;border:0;font-weight:700;min-height:52px;box-shadow:0 4px 14px #0006">Neue Version da, zum Aktualisieren tippen</button>
+<script>{
+const sw=navigator.serviceWorker,b=document.getElementById('upd');
+b.onclick=()=>location.reload();
+if(sw){
+  const had=!!sw.controller,check=()=>{if(document.visibilityState=='visible')sw.ready.then(r=>{r.update().catch(()=>{});r.active.postMessage('check')})};
+  sw.addEventListener('message',e=>{if(e.data=='neu')b.hidden=false});sw.startMessages?.();
+  sw.addEventListener('controllerchange',()=>{if(had)b.hidden=false});
+  sw.register('sw.js').then(check).catch(()=>{});
+  document.addEventListener('visibilitychange',check);addEventListener('online',check);
+}
+navigator.storage?.persist?.().catch(()=>{});
+}</script>
+</body></html>
