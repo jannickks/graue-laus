@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Graue Laus Punkteblock</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-title" content="Graue Laus"><meta name="theme-color" content="#1b1a19"><style>@font-face{font-family:"Grenze Gotisch";font-weight:600;src:url(titel.woff2)}@font-face{font-family:"Alegreya Sans";font-weight:400;src:url(text400.woff2)}@font-face{font-family:"Alegreya Sans";font-weight:500;src:url(text500.woff2)}@font-face{font-family:"Alegreya Sans";font-weight:700;src:url(text700.woff2)}</style>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#c4c2bd,#1f1e1d);--card:light-dark(#fff,#2f2d2b);--ink:light-dark(#1b1a19,#f1efeb);--soft:light-dark(#4b4946,#b9b5ae);--line:light-dark(#d9d6d0,#4a4744);--red:light-dark(#b8141f,#ff7a78);--btn:light-dark(#b8141f,#c4232d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.45 'Alegreya Sans',system-ui,sans-serif}
+main{max-width:680px;margin:auto;padding:14px 16px 48px}
+h1,h2{font-family:'Grenze Gotisch',Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+button{border:1px solid var(--line);background:var(--card);cursor:pointer;padding:6px 14px}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input{width:100%;border:1px solid var(--soft);background:var(--card);padding:6px 10px;font-size:17px}
+.main{background:var(--btn);color:#fff;border:0;width:100%;font-weight:700;font-size:19px;min-height:52px}
+.red{color:var(--red)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<style>header{display:flex;align-items:center;gap:10px;margin-bottom:12px}header svg{width:46px;flex:none}h1{font-size:34px;flex:1}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.seg label{position:relative}.seg input{position:absolute;opacity:0;inset:0;height:100%}
+.seg span{display:block;text-align:center;border:1px solid var(--soft);border-radius:8px;padding:9px 6px}
+.seg input:checked+span{background:var(--ink);color:var(--bg);font-weight:700}.seg input:focus-visible+span{outline:3px solid var(--red);outline-offset:2px}</style>
+<header><svg viewBox="0 0 60 60" aria-hidden="true"><g stroke="var(--ink)" stroke-width="2.6" fill="none" stroke-linecap="round"><path d="M20 27Q9 25 6 15M19 34Q8 34 3 40M21 42Q12 46 10 55M40 27Q51 25 54 15M41 34Q52 34 57 40M39 42Q48 46 50 55M26 12Q24 5 18 4M34 12Q36 5 42 4"/></g><ellipse cx="30" cy="37" rx="14" ry="19" fill="#8d8a85"/><path d="M30 18a14 19 0 0 1 0 38q8-18 0-38" fill="#6d6a66"/><path d="M18 31q12 5 24 0M16 39q14 5 28 0M19 47q11 4 22 0" stroke="#4d4a47" stroke-width="2" fill="none"/><circle cx="30" cy="15" r="8" fill="#9d9a94"/><circle cx="27" cy="13" r="1.8" fill="#1b1a19"/><circle cx="33" cy="13" r="1.8" fill="#1b1a19"/></svg><h1>Graue Laus</h1><button id="new">Neues Spiel</button></header>
+<style>.deal{grid-template-columns:repeat(4,minmax(0,1fr))!important}.deal b{grid-column:1/-1;font-size:15px;margin-bottom:-4px}.deal span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<div class="seg deal" role="radiogroup" aria-labelledby="dl"><b id="dl">Wer gibt in der ersten Runde?</b><label><input type="radio" name="deal" id="g0" value="0"><span id="gn0">Spieler 1</span></label><label><input type="radio" name="deal" id="g1" value="1"><span id="gn1">Spieler 2</span></label><label><input type="radio" name="deal" id="g2" value="2"><span id="gn2">Spieler 3</span></label><label><input type="radio" name="deal" id="g3" value="3"><span id="gn3">Spieler 4</span></label></div>
+<div class="seg"><label><input type="radio" name="size" id="s1" value="1"><span>Kleine, 5 + 5</span></label><label><input type="radio" name="size" id="s2" value="2"><span>Große, 10 + 10</span></label></div>
+<style>
+table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:var(--card);border-radius:12px;font-variant-numeric:tabular-nums}
+col:first-child{width:27%}
+th,td{padding:2px;text-align:center;font-weight:500}
+tbody th{text-align:left;padding-left:10px;font-size:15px;line-height:1.15;border-top:1px solid var(--line)}tbody td{border-top:1px solid var(--line)}
+thead th{background:var(--ink);padding:4px 2px}thead th:first-child{border-radius:12px 0 0 0;color:var(--bg);text-align:left;padding-left:10px;font-size:15px}thead th:last-child{border-radius:0 12px 0 0}
+thead th{color:var(--bg);font-weight:700;height:44px}
+thead input{background:color-mix(in srgb,var(--bg) 16%,var(--ink));border-color:color-mix(in srgb,var(--bg) 55%,var(--ink));color:var(--bg);font-weight:700;font-size:16px;text-align:center;padding:4px 2px;text-overflow:ellipsis}thead input::placeholder{color:var(--bg);opacity:.75;font-weight:500;font-size:14px}
+tbody input{text-align:center;padding:4px 2px;border-color:var(--line);background:var(--bg);background:color-mix(in srgb,var(--bg) 28%,var(--card))}
+tbody input::placeholder{color:var(--ink);opacity:1}
+input[aria-invalid=true]{border:2px solid var(--red)}
+.h th{font:600 25px/1.2 'Grenze Gotisch',Georgia,serif;padding:16px 10px 4px;border:0}
+.sum th,.sum td{background:var(--ink);color:var(--bg);font-weight:700;padding-block:12px;border:0;font-size:15px}
+.sum td{font-size:16px;white-space:nowrap}.sum .lo{background:var(--btn);color:#fff}
+.mid th,.mid td{font-weight:700;padding-block:10px;border-top:2px solid var(--ink)!important}.mid td{font-size:16px;white-space:nowrap}
+#ta .pl th{border-radius:0 0 0 12px}#ta .pl td:last-child{border-radius:0 0 12px 0}
+html{scroll-padding-top:60px}
+tr:focus-within td[data-n]{padding-top:0}
+tr:focus-within td[data-n]::before{content:attr(data-n);display:block;margin:0 -2px 3px;padding:4px 3px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:700;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+tr td[data-n]:focus-within::before{background:var(--btn);color:#fff}
+#bar{position:fixed;top:0;left:0;z-index:5;display:grid;grid-template-columns:27% repeat(4,minmax(0,1fr));align-items:center;min-height:48px;background:var(--ink);color:var(--bg);font-weight:700;text-align:center;box-shadow:0 3px 8px #0005;visibility:hidden;pointer-events:none}
+#bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;font-size:17px}#bar span:first-child{text-align:left;padding-left:10px;font-size:15px}
+.pl td{font-size:20px!important}.fin th,.fin td{padding-block:9px}.fin td{font-size:16px;white-space:nowrap}
+#pay{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px}#pay h2{font-size:26px}#pay p{margin:6px 0 0;font-size:18px}
+tbody small{display:block;font-size:13px;color:var(--soft)}tbody small.gv{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}tbody small.bad{color:var(--red);font-weight:700}
+.note{font-size:15px;color:var(--ink);margin:10px 0}
+</style>
+<table><colgroup><col><col><col><col><col></colgroup><thead><tr><th>Runde</th><th><input id="n0" maxlength="14" placeholder="Name 1" aria-label="Name Spieler 1" autocomplete="off" enterkeyhint="next"></th><th><input id="n1" maxlength="14" placeholder="Name 2" aria-label="Name Spieler 2" autocomplete="off" enterkeyhint="next"></th><th><input id="n2" maxlength="14" placeholder="Name 3" aria-label="Name Spieler 3" autocomplete="off" enterkeyhint="next"></th><th><input id="n3" maxlength="14" placeholder="Name 4" aria-label="Name Spieler 4" autocomplete="off" enterkeyhint="next"></th></tr></thead><tbody id="te"></tbody><tbody id="tf"></tbody><tbody id="ta"><tr class="h"><th colspan="5" id="ah">Abrechnung</th></tr><tr class="fin"><th scope="row">Gewonnen</th><td id="aw0"></td><td id="aw1"></td><td id="aw2"></td><td id="aw3"></td></tr><tr class="fin"><th scope="row">Verspielt</th><td id="al0"></td><td id="al1"></td><td id="al2"></td><td id="al3"></td></tr><tr class="sum"><th scope="row">Ergebnis €</th><td id="ar0"></td><td id="ar1"></td><td id="ar2"></td><td id="ar3"></td></tr><tr class="sum pl"><th scope="row">Platz</th><td id="ap0"></td><td id="ap1"></td><td id="ap2"></td><td id="ap3"></td></tr></tbody></table>
+<section id="pay" aria-live="polite"></section>
+<style>
+#hist{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px}#hist h2{font-size:26px}#hist>p{margin:6px 0 0}
+#hist details{border-top:1px solid var(--line);margin-top:10px}#hist summary{cursor:pointer;padding:10px 0;min-height:44px}#hist summary b,#hist summary span{display:block;margin-left:18px;margin-top:-1.45em}#hist summary span{margin-top:0;font-size:15px;color:var(--soft)}
+#hist ol{list-style:none;margin:0;padding:0}#hist li{display:flex;gap:10px;padding:5px 0;font-variant-numeric:tabular-nums}#hist li i{font-style:normal;width:1.6em;font-weight:700}#hist li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hist .pays{font-size:15px;margin:8px 0;color:var(--soft)}#hist .act{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+</style>
+<section id="hist"></section>
+<p class="note">Namen direkt in der Kopfzeile eintippen. Jede Euro-Runde muss zusammen 4 € ergeben, jede Stichrunde 230 Punkte. Links steht, was noch fehlt und wer gibt. Geht die Runde auf, bekommen leere Felder automatisch einen Strich, der als 0 zählt. Rot markiert ist der niedrigste Stand. Die wenigsten Punkte gewinnen 25 €, dann 10, 5 und 0 €, bei der kleinen die Hälfte. Bei gleichen Punkten wird geteilt. Fertige Spiele landen automatisch unter „Meine Spiele“, nur auf diesem Gerät. Platz 1 hat, wer am Ende das meiste Geld im Plus hat.</p>
+</main>
+<div id="bar" aria-hidden="true"><span>Runde</span><span id="b0"></span><span id="b1"></span><span id="b2"></span><span id="b3"></span></div>
+<script>{
+const $=i=>document.getElementById(i),KEY='graue-laus-v1',H='<span class="red">♥\uFE0E</span>',P=[0,1,2,3],POT={e:4,f:230},U={e:' €',f:''};
+const T=['Keine Stiche','Keine Herzen '+H,'Keine Damen','Kein Herz\u00adkönig '+H,'Letzte 2 Stiche'];
+const empty=()=>Array.from({length:10},()=>['','','','']);
+let g={names:['','','',''],size:2,deal:0,e:empty(),f:empty()},ask=false;
+const num=s=>{s=s.trim().replace(',','.');return s==''?0:/^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}};
+const row=(k,r,l)=>`<tr><th scope="row">${l}<small id="${k}h${r}"></small><small class="gv" id="${k}g${r}"></small></th>${P.map(c=>`<td><input id="${k}${r}-${c}" data-k="${k}" data-r="${r}" data-c="${c}" inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="${l.replace(/<.*/,'')}, Spieler ${c+1}, ${k=='e'?'Euro':'Punkte'}"></td>`).join('')}</tr>`;
+const head=t=>`<tr class="h"><th colspan="5">${t}</th></tr>`;
+const total=(k,l)=>`<tr class="sum"><th scope="row">${l}</th>${P.map(c=>`<td id="${k}t${c}"></td>`).join('')}</tr>`;
+function table(){
+  const n=g.size*5;let a='',b=head('Graue Laus, in Punkten');
+  for(let r=0;r<n;r++){if(r%5==0)a+=head(g.size==1?'Runden, in Euro':(r?'Zweiter':'Erster')+' Durchgang, in Euro');a+=row('e',r,T[r%5]);if(g.size==2&&r%5==4)a+=`<tr class="mid"><th scope="row">${r==4?'Erster':'Zweiter'} Durchgang</th>${P.map(c=>`<td id="d${r==4?0:1}${c}"></td>`).join('')}</tr>`;b+=row('f',r,'Stiche '+(r+1))}
+  $('te').innerHTML=a+total('e','Gesamt €');$('tf').innerHTML=b+total('f','Gesamt Punkte');
+  for(const k of['e','f'])for(let r=0;r<n;r++)for(const c of P)$(k+r+'-'+c).value=g[k][r][c];
+  heads();
+  sums();
+}
+const eur=v=>v.toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2});
+function sums(){
+  if(!g.t&&filled())g.t=Date.now();save();const n=g.size*5,S={};let done=true,anyF=false;
+  if(g.size==2)for(const h of[0,1])for(const c of P)$('d'+h+c).textContent=eur(g.e.slice(h*5,h*5+5).reduce((a,v)=>a+(num(v[c])||0),0));
+  for(const k of['e','f']){
+    const s=[0,0,0,0];let any=false;
+    for(let r=0;r<n;r++)for(const c of P){const t=g[k][r][c],v=num(t);if(t.trim())any=true;$(k+r+'-'+c).setAttribute('aria-invalid',isNaN(v));s[c]+=v||0}
+    for(let r=0;r<n;r++){const v=g[k][r],d=$(k+'h'+r),full=POT[k]+U[k],x=Math.round((POT[k]-v.reduce((a,t)=>a+(num(t)||0),0))*100)/100,on=v.some(t=>t.trim()),bad=v.some(t=>isNaN(num(t))),m=Math.abs(x).toLocaleString('de-DE',{minimumFractionDigits:x%1?2:0})+U[k];if(!on||x||bad)done=false;d.textContent=!on?full:x==0?full+' ✓':x>0?'noch '+m:m+' zu viel';d.className=on&&x?'bad':'';for(const c of P)$(k+r+'-'+c).placeholder=on&&x==0?'–':''}
+    const q=s.map(v=>Math.round(v*100)/100),lo=Math.min(...q);S[k]=q;if(k=='f')anyF=any;
+    for(const c of P){const d=$(k+'t'+c);d.textContent=k=='e'?q[c].toLocaleString('de-DE',{minimumFractionDigits:2,maximumFractionDigits:2}):q[c].toLocaleString('de-DE');d.className=any&&q[c]==lo?'lo':''}
+  }
+  bill(S.e,S.f,anyF,done);keep(false);
+}
+// Vergangene Spiele: nur im Speicher dieses Geräts, nie geteilt
+const HK='graue-laus-spiele-v1';let hist=[],last=null,del=null;
+try{const h=JSON.parse(localStorage.getItem(HK));if(Array.isArray(h))hist=h}catch(e){}
+const filled=()=>[...g.e,...g.f].flat().some(x=>x.trim());
+function keep(force){
+  if(!g.t||!last)return;const i=hist.findIndex(h=>h.t==g.t);if(i<0&&!force&&!last.full)return;
+  const x=JSON.parse(JSON.stringify({t:g.t,names:g.names,size:g.size,deal:g.deal,e:g.e,f:g.f,...last}));
+  if(i<0)hist.push(x);else if(JSON.stringify(hist[i])==JSON.stringify(x))return;else hist[i]=x;
+  hist.sort((a,b)=>b.t-a.t);store();
+}
+function store(){try{localStorage.setItem(HK,JSON.stringify(hist))}catch(e){}list()}
+function list(){
+  const open=[...document.querySelectorAll('#hist details[open]')].map(d=>d.dataset.t);
+  $('hist').innerHTML='<h2>Meine Spiele</h2>'+(hist.length?'':'<p>Noch keine. Fertige Spiele erscheinen hier mit Datum.</p>')+hist.map(h=>{
+    const N=i=>esc(h.names[i].trim()||'Spieler '+(i+1)),d=new Date(h.t),o=[...P].sort((a,b)=>h.rk[a]-h.rk[b]),cur=h.t==g.t;
+    return `<details data-t="${h.t}" ${open.includes(String(h.t))?'open':''}><summary><b>${d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}, ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr</b><span>${h.size==2?'Große':'Kleine'}, ${h.full?'gewonnen: '+o.filter(i=>h.rk[i]==1).map(N).join(' und '):'nicht zu Ende gespielt'}${cur?', steht gerade oben':''}</span></summary><ol>${o.map(i=>`<li><i>${h.any?h.rk[i]+'.':'–'}</i><span>${N(i)}</span><b>${h.any?sg(h.n[i])+' €':'–'}</b></li>`).join('')}</ol>${h.pays.length?`<p class="pays">${h.pays.map(([a,z,x])=>`${N(a)} zahlt ${N(z)} ${eur(x/100)} €`).join('<br>')}</p>`:''}${cur?'':`<div class="act"><button data-open="${h.t}">${h.full?'Tabelle ansehen':'Weiterspielen'}</button><button data-del="${h.t}">${del==h.t?'Wirklich löschen?':'Löschen'}</button></div>`}</details>`}).join('');
+}
+function put(h){g.names=h?[...h.names]:g.names;if(h){g.size=h.size;g.deal=h.deal}g.e=h?JSON.parse(JSON.stringify(h.e)):empty();g.f=h?JSON.parse(JSON.stringify(h.f)):empty();g.t=h?h.t:null;show();list()}
+function show(){P.forEach(i=>$('n'+i).value=g.names[i]);$('s'+g.size).checked=$('g'+g.deal).checked=true;heads();table()}
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.open){const h=hist.find(h=>h.t==b.dataset.open);if(filled())keep(true);put(h);scrollTo(0,0)}
+  if(b.dataset.del){if(del!=b.dataset.del){del=b.dataset.del;list()}else{hist=hist.filter(h=>h.t!=del);del=null;store()}}});
+const WIN=[2500,1000,500,0],esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nm=i=>esc(g.names[i].trim()||'Spieler '+(i+1));
+const sg=v=>(v>0?'+':v<0?'\u2212':'')+eur(Math.abs(v)/100);
+// Gleichstand: die Gewinne der betroffenen Plätze werden geteilt, Restcent an den Ersten
+function bill(e,f,any,full){
+  const pl=f.map(v=>1+f.filter(x=>x<v).length),w=[0,0,0,0],raw=[0,0,0,0];
+  if(any)for(const p of new Set(pl)){const m=P.filter(i=>pl[i]==p),pot=WIN.slice(p-1,p-1+m.length).reduce((a,b)=>a+b,0)*g.size/2;m.forEach((i,j)=>{raw[i]=pot/m.length;w[i]=Math.floor(pot/m.length)+(j<pot%m.length?1:0)})}
+  const l=e.map(v=>Math.round(v*100)),n=P.map(i=>w[i]-l[i]),x=P.map(i=>raw[i]-l[i]),rk=x.map(v=>1+x.filter(y=>y>v+.01).length);
+  $('ah').textContent=full?'Finale Abrechnung':'Abrechnung, Zwischenstand';
+  for(const i of P){$('ap'+i).textContent=any?rk[i]+'.':'–';$('ap'+i).className=any&&rk[i]==1?'lo':'';$('aw'+i).textContent=any?sg(w[i]):'–';$('al'+i).textContent=sg(-l[i]);$('ar'+i).textContent=any?sg(n[i]):'–'}
+  let h='<h2>Wer zahlt wem?</h2>';const pays=[];
+  if(!full)h+='<p>Steht hier, sobald alle Runden aufgehen: 4 € oben, 230 Punkte unten.</p>';
+  else{const b=[...n];let q='';for(let k=0;k<8;k++){const a=b.indexOf(Math.min(...b)),z=b.indexOf(Math.max(...b)),x=Math.min(-b[a],b[z]);if(x<=0)break;b[a]+=x;b[z]-=x;pays.push([a,z,x]);q+=`<p>${nm(a)} zahlt ${nm(z)} <b>${eur(x/100)} €</b></p>`}h+=q||'<p>Niemand, alle sind quitt.</p>'}
+  $('pay').innerHTML=h;
+  last={n,rk,any,full,pays};
+}
+// Geber: im Uhrzeigersinn, also eine Spalte weiter pro Runde, durchgehend bis in die Stichrunden
+const dealers=()=>{const n=g.size*5;for(const k of['e','f'])for(let r=0;r<n;r++){const d=$(k+'g'+r);if(d)d.textContent='Gibt: '+(g.names[(g.deal+r+(k=='f'?n:0))%4].trim()||'Sp. '+((g.deal+r+(k=='f'?n:0))%4+1))}};
+const heads=()=>{dealers();P.forEach(i=>{const n=g.names[i].trim()||'Sp. '+(i+1);$('b'+i).textContent=$('gn'+i).textContent=n;
+  document.querySelectorAll(`input[data-c="${i}"]`).forEach(e=>e.parentNode.dataset.n=n)})};
+const calm=()=>{ask=false;$('new').textContent='Neues Spiel'};
+document.addEventListener('input',e=>{const t=e.target,d=t.dataset;calm();
+  if(t.name=='size'){g.size=+t.value;return table()}
+  if(t.name=='deal'){g.deal=+t.value;heads();return save()}
+  if(d.k){g[d.k][d.r][d.c]=t.value;return sums()}
+  g.names[+t.id[1]]=t.value;heads();sums()});
+document.addEventListener('keydown',e=>{if(e.key!='Enter'||e.target.type!='text')return;const a=[...document.querySelectorAll('table input')],x=a[a.indexOf(e.target)+1];if(x){e.preventDefault();x.focus()}});
+$('new').addEventListener('click',()=>{if(!ask&&filled()){ask=true;$('new').textContent='Ablegen und neu?';return}if(filled())keep(true);calm();put(null)});
+function boot(d){
+  let s=d&&d.names?d:null;
+  if(!s)try{s=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+  if(s&&s.names){g.names=s.names;if(s.e){g.size=s.size;g.e=s.e;g.f=s.f;g.deal=s.deal??0;g.t=s.t||null}}
+  show();list();
+}
+// Namensleiste: folgt dem sichtbaren Bereich, auch bei offener iPhone-Tastatur
+const vv=window.visualViewport,tb=document.querySelector('table'),bar=$('bar');
+function follow(){const t=tb.getBoundingClientRect(),o=vv?.offsetTop||0;bar.style.width=t.width+'px';bar.style.transform=`translate(${t.left}px,${o}px)`;bar.style.visibility=t.top<o&&t.bottom>o+60?'visible':'hidden'}
+for(const e of['scroll','resize']){addEventListener(e,follow,{passive:true});vv?.addEventListener(e,follow)}
+const hot=window.claude?.hot;hot?.snapshot?.(()=>g);
+if(hot?.ready)hot.ready(boot);else boot(hot?.data);
+follow();
+}</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})</script></body></html>
