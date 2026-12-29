@@ -80,8 +80,8 @@ const row=(k,r,l)=>`<tr><th scope="row">${l}<small id="${k}h${r}"></small><small
 const head=t=>`<tr class="h"><th colspan="5">${t}</th></tr>`;
 const total=(k,l)=>`<tr class="sum"><th scope="row">${l}</th>${P.map(c=>`<td id="${k}t${c}"></td>`).join('')}</tr>`;
 function table(){
-  const n=g.size*5;let a='',b=head('Graue Laus, in Punkten');
-  for(let r=0;r<n;r++){if(r%5==0)a+=head(g.size==1?'Runden, in Euro':(r?'Zweiter':'Erster')+' Durchgang, in Euro');a+=row('e',r,T[r%5]);if(g.size==2&&r%5==4)a+=`<tr class="mid"><th scope="row">${r==4?'Erster':'Zweiter'} Durchgang</th>${P.map(c=>`<td id="d${r==4?0:1}${c}"></td>`).join('')}</tr>`;b+=row('f',r,'Runde '+(r+1))}
+  const n=g.size*5;let a='',b=head('Graue Laus');
+  for(let r=0;r<n;r++){if(r%5==0)a+=head(g.size==1?'Runden':(r?'Zweiter':'Erster')+' Durchgang');a+=row('e',r,T[r%5]);if(g.size==2&&r%5==4)a+=`<tr class="mid"><th scope="row">${r==4?'Erster':'Zweiter'} Durchgang</th>${P.map(c=>`<td id="d${r==4?0:1}${c}"></td>`).join('')}</tr>`;b+=row('f',r,'Runde '+(r+1))}
   $('te').innerHTML=a+total('e','Gesamt €');$('tf').innerHTML=b+total('f','Gesamt Punkte');
   for(const k of['e','f'])for(let r=0;r<n;r++)for(const c of P)$(k+r+'-'+c).value=g[k][r][c];
   heads();
