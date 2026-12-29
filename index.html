@@ -71,7 +71,7 @@ tbody small{display:block;font-size:13px;color:var(--soft)}tbody small.gv{color:
 <script>{
 const $=i=>document.getElementById(i),KEY='graue-laus-v1',H='<span class="red">♥\uFE0E</span>',P=[0,1,2,3],POT={e:4,f:230},U={e:' €',f:''};
 const N='<abbr title="Keine">∅</abbr> ',E=x=>` <span class="em" aria-hidden="true">${x}</span>`;
-const T=[N+'Stiche'+E('🦟'),N+'Herzen'+E('❤️'),N+'Damen'+E('👩'),N+'Herz\u00adkönig'+E('🤴❤️'),'Letzte 2 Stiche'+E('🦟🦟')],TA=['Keine Stiche','Keine Herzen','Keine Damen','Kein Herzkönig','Letzte 2 Stiche'];
+const T=[N+'Stiche'+E('🐝'),N+'Herzen'+E('💔'),N+'Damen'+E('💃'),N+'Herz\u00adkönig'+E('👑❤️‍🔥'),'Letzte 2 Stiche'],TA=['Keine Stiche','Keine Herzen','Keine Damen','Kein Herzkönig','Letzte 2 Stiche'];
 const empty=()=>Array.from({length:10},()=>['','','','']);
 let g={names:['','','',''],size:2,deal:0,e:empty(),f:empty()},ask=false;
 const num=s=>{s=s.trim().replace(',','.');return s==''?0:/^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
