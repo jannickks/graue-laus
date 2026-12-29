@@ -51,7 +51,8 @@ tr td[data-n]:focus-within::before{background:var(--btn);color:#fff}
 #bar{position:fixed;top:0;left:0;z-index:5;display:grid;grid-template-columns:27% repeat(4,minmax(0,1fr));align-items:center;min-height:48px;background:var(--ink);color:var(--bg);font-weight:700;text-align:center;box-shadow:0 3px 8px #0005;visibility:hidden;pointer-events:none}
 #bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;font-size:17px}#bar span:first-child{text-align:left;padding-left:10px;font-size:15px}
 .pl td{font-size:20px!important}.fin th,.fin td{padding-block:9px}.fin td{font-size:16px;white-space:nowrap}
-#pay{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px}#pay h2{font-size:26px}#pay p{margin:6px 0 0;font-size:18px}
+#pay{background:var(--card);border-radius:12px;padding:10px 14px;margin-top:14px}#pay h2{font:700 15px/1.4 'Alegreya Sans',system-ui,sans-serif}#pay p{margin:2px 0 0;font-size:15px}
+abbr{text-decoration:none;font-weight:700}.em{white-space:nowrap;font-size:14px}
 tbody small{display:block;font-size:13px;color:var(--soft)}tbody small.gv{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}tbody small.bad{color:var(--red);font-weight:700}
 .note{font-size:15px;color:var(--ink);margin:10px 0}
 </style>
@@ -64,22 +65,23 @@ tbody small{display:block;font-size:13px;color:var(--soft)}tbody small.gv{color:
 #hist .pays{font-size:15px;margin:8px 0;color:var(--soft)}#hist .act{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 </style>
 <section id="hist"></section>
-<p class="note">Namen direkt in der Kopfzeile eintippen. Jede Euro-Runde muss zusammen 4 € ergeben, jede Stichrunde 230 Punkte. Links steht, was noch fehlt und wer gibt. Geht die Runde auf, bekommen leere Felder automatisch einen Strich, der als 0 zählt. Rot markiert ist der niedrigste Stand. Die wenigsten Punkte gewinnen 25 €, dann 10, 5 und 0 €, bei der kleinen die Hälfte. Bei gleichen Punkten wird geteilt. Fertige Spiele landen automatisch unter „Meine Spiele“, nur auf diesem Gerät. Platz 1 hat, wer am Ende das meiste Geld im Plus hat.</p>
+<p class="note">Namen direkt in der Kopfzeile eintippen. Jede Euro-Runde muss zusammen 4 € ergeben, jede Runde unten 230 Punkte. Links steht, was noch fehlt und wer gibt. Geht die Runde auf, bekommen leere Felder automatisch einen Strich, der als 0 zählt. Rot markiert ist der niedrigste Stand. Die wenigsten Punkte gewinnen 25 €, dann 10, 5 und 0 €, bei der kleinen die Hälfte. Bei gleichen Punkten wird geteilt. Fertige Spiele landen automatisch unter „Meine Spiele“, nur auf diesem Gerät. Platz 1 hat, wer am Ende das meiste Geld im Plus hat.</p>
 </main>
 <div id="bar" aria-hidden="true"><span>Runde</span><span id="b0"></span><span id="b1"></span><span id="b2"></span><span id="b3"></span></div>
 <script>{
 const $=i=>document.getElementById(i),KEY='graue-laus-v1',H='<span class="red">♥\uFE0E</span>',P=[0,1,2,3],POT={e:4,f:230},U={e:' €',f:''};
-const T=['Keine Stiche','Keine Herzen '+H,'Keine Damen','Kein Herz\u00adkönig '+H,'Letzte 2 Stiche'];
+const N='<abbr title="Keine">∅</abbr> ',E=x=>` <span class="em" aria-hidden="true">${x}</span>`;
+const T=[N+'Stiche'+E('🦟'),N+'Herzen'+E('❤️'),N+'Damen'+E('👩'),N+'Herz\u00adkönig'+E('🤴❤️'),'Letzte 2 Stiche'+E('🦟🦟')],TA=['Keine Stiche','Keine Herzen','Keine Damen','Kein Herzkönig','Letzte 2 Stiche'];
 const empty=()=>Array.from({length:10},()=>['','','','']);
 let g={names:['','','',''],size:2,deal:0,e:empty(),f:empty()},ask=false;
 const num=s=>{s=s.trim().replace(',','.');return s==''?0:/^-?(\d+\.?\d*|\.\d+)$/.test(s)?+s:NaN};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(g))}catch(e){}};
-const row=(k,r,l)=>`<tr><th scope="row">${l}<small id="${k}h${r}"></small><small class="gv" id="${k}g${r}"></small></th>${P.map(c=>`<td><input id="${k}${r}-${c}" data-k="${k}" data-r="${r}" data-c="${c}" inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="${l.replace(/<.*/,'')}, Spieler ${c+1}, ${k=='e'?'Euro':'Punkte'}"></td>`).join('')}</tr>`;
+const row=(k,r,l)=>`<tr><th scope="row">${l}<small id="${k}h${r}"></small><small class="gv" id="${k}g${r}"></small></th>${P.map(c=>`<td><input id="${k}${r}-${c}" data-k="${k}" data-r="${r}" data-c="${c}" inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="${k=='e'?(r<5?'':'Zweiter Durchgang, ')+TA[r%5]:'Graue Laus '+l}, Spieler ${c+1}, ${k=='e'?'Euro':'Punkte'}"></td>`).join('')}</tr>`;
 const head=t=>`<tr class="h"><th colspan="5">${t}</th></tr>`;
 const total=(k,l)=>`<tr class="sum"><th scope="row">${l}</th>${P.map(c=>`<td id="${k}t${c}"></td>`).join('')}</tr>`;
 function table(){
   const n=g.size*5;let a='',b=head('Graue Laus, in Punkten');
-  for(let r=0;r<n;r++){if(r%5==0)a+=head(g.size==1?'Runden, in Euro':(r?'Zweiter':'Erster')+' Durchgang, in Euro');a+=row('e',r,T[r%5]);if(g.size==2&&r%5==4)a+=`<tr class="mid"><th scope="row">${r==4?'Erster':'Zweiter'} Durchgang</th>${P.map(c=>`<td id="d${r==4?0:1}${c}"></td>`).join('')}</tr>`;b+=row('f',r,'Stiche '+(r+1))}
+  for(let r=0;r<n;r++){if(r%5==0)a+=head(g.size==1?'Runden, in Euro':(r?'Zweiter':'Erster')+' Durchgang, in Euro');a+=row('e',r,T[r%5]);if(g.size==2&&r%5==4)a+=`<tr class="mid"><th scope="row">${r==4?'Erster':'Zweiter'} Durchgang</th>${P.map(c=>`<td id="d${r==4?0:1}${c}"></td>`).join('')}</tr>`;b+=row('f',r,'Runde '+(r+1))}
   $('te').innerHTML=a+total('e','Gesamt €');$('tf').innerHTML=b+total('f','Gesamt Punkte');
   for(const k of['e','f'])for(let r=0;r<n;r++)for(const c of P)$(k+r+'-'+c).value=g[k][r][c];
   heads();
