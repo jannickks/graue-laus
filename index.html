@@ -51,18 +51,17 @@ tr td[data-n]:focus-within::before{background:var(--btn);color:#fff}
 #bar{position:fixed;top:0;left:0;z-index:5;display:grid;grid-template-columns:27% repeat(4,minmax(0,1fr));align-items:center;min-height:48px;background:var(--ink);color:var(--bg);font-weight:700;text-align:center;box-shadow:0 3px 8px #0005;visibility:hidden;pointer-events:none}
 #bar span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 2px;font-size:17px}#bar span:first-child{text-align:left;padding-left:10px;font-size:15px}
 .pl td{font-size:20px!important}.fin th,.fin td{padding-block:9px}.fin td{font-size:16px;white-space:nowrap}
-#pay{background:var(--card);border-radius:12px;padding:10px 14px;margin-top:14px}#pay h2{font:700 15px/1.4 'Alegreya Sans',system-ui,sans-serif}#pay p{margin:2px 0 0;font-size:15px}
+
 abbr{text-decoration:none;font-weight:700}.em{white-space:nowrap;font-size:14px}
 tbody small{display:block;font-size:13px;color:var(--soft)}tbody small.gv{color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}tbody small.bad{color:var(--red);font-weight:700}
 .note{font-size:15px;color:var(--ink);margin:10px 0}
 </style>
 <table><colgroup><col><col><col><col><col></colgroup><thead><tr><th>Runde</th><th><input id="n0" maxlength="14" placeholder="Name 1" aria-label="Name Spieler 1" autocomplete="off" enterkeyhint="next"></th><th><input id="n1" maxlength="14" placeholder="Name 2" aria-label="Name Spieler 2" autocomplete="off" enterkeyhint="next"></th><th><input id="n2" maxlength="14" placeholder="Name 3" aria-label="Name Spieler 3" autocomplete="off" enterkeyhint="next"></th><th><input id="n3" maxlength="14" placeholder="Name 4" aria-label="Name Spieler 4" autocomplete="off" enterkeyhint="next"></th></tr></thead><tbody id="te"></tbody><tbody id="tf"></tbody><tbody id="ta"><tr class="h"><th colspan="5" id="ah">Abrechnung</th></tr><tr class="fin"><th scope="row">Gewonnen</th><td id="aw0"></td><td id="aw1"></td><td id="aw2"></td><td id="aw3"></td></tr><tr class="fin"><th scope="row">Verspielt</th><td id="al0"></td><td id="al1"></td><td id="al2"></td><td id="al3"></td></tr><tr class="sum"><th scope="row">Ergebnis €</th><td id="ar0"></td><td id="ar1"></td><td id="ar2"></td><td id="ar3"></td></tr><tr class="sum pl"><th scope="row">Platz</th><td id="ap0"></td><td id="ap1"></td><td id="ap2"></td><td id="ap3"></td></tr></tbody></table>
-<section id="pay" aria-live="polite"></section>
 <style>
 #hist{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px}#hist h2{font-size:26px}#hist>p{margin:6px 0 0}
 #hist details{border-top:1px solid var(--line);margin-top:10px}#hist summary{cursor:pointer;padding:10px 0;min-height:44px}#hist summary b,#hist summary span{display:block;margin-left:18px;margin-top:-1.45em}#hist summary span{margin-top:0;font-size:15px;color:var(--soft)}
 #hist ol{list-style:none;margin:0;padding:0}#hist li{display:flex;gap:10px;padding:5px 0;font-variant-numeric:tabular-nums}#hist li i{font-style:normal;width:1.6em;font-weight:700}#hist li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#hist .pays{font-size:15px;margin:8px 0;color:var(--soft)}#hist .act{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#hist .act{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
 </style>
 <section id="hist"></section>
 <p class="note"><b>Oben:</b> Jede Runde ergibt 4 €.<br><b>Unten:</b> Jede Runde ergibt 230 Punkte, die wenigsten Punkte gewinnen.<br><b>Gewinn:</b> 25, 10, 5 und 0 €, bei der kleinen die Hälfte.<br><b>Zum Zählen:</b> Der letzte Stich ist ebenfalls 10 Punkte.</p>
@@ -115,7 +114,7 @@ function list(){
   const open=[...document.querySelectorAll('#hist details[open]')].map(d=>d.dataset.t);
   $('hist').innerHTML='<h2>Meine Spiele</h2>'+(hist.length?'':'<p>Noch keine. Fertige Spiele erscheinen hier mit Datum.</p>')+hist.map(h=>{
     const N=i=>esc(h.names[i].trim()||'Spieler '+(i+1)),d=new Date(h.t),o=[...P].sort((a,b)=>h.rk[a]-h.rk[b]),cur=h.t==g.t;
-    return `<details data-t="${h.t}" ${open.includes(String(h.t))?'open':''}><summary><b>${d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}, ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr</b><span>${h.size==2?'Große':'Kleine'}, ${h.full?'gewonnen: '+o.filter(i=>h.rk[i]==1).map(N).join(' und '):'nicht zu Ende gespielt'}${cur?', steht gerade oben':''}</span></summary><ol>${o.map(i=>`<li><i>${h.any?h.rk[i]+'.':'–'}</i><span>${N(i)}</span><b>${h.any?sg(h.n[i])+' €':'–'}</b></li>`).join('')}</ol>${h.pays.length?`<p class="pays">${h.pays.map(([a,z,x])=>`${N(a)} zahlt ${N(z)} ${eur(x/100)} €`).join('<br>')}</p>`:''}${cur?'':`<div class="act"><button data-open="${h.t}">${h.full?'Tabelle ansehen':'Weiterspielen'}</button><button data-del="${h.t}">${del==h.t?'Wirklich löschen?':'Löschen'}</button></div>`}</details>`}).join('');
+    return `<details data-t="${h.t}" ${open.includes(String(h.t))?'open':''}><summary><b>${d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}, ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr</b><span>${h.size==2?'Große':'Kleine'}, ${h.full?'gewonnen: '+o.filter(i=>h.rk[i]==1).map(N).join(' und '):'nicht zu Ende gespielt'}${cur?', steht gerade oben':''}</span></summary><ol>${o.map(i=>`<li><i>${h.any?h.rk[i]+'.':'–'}</i><span>${N(i)}</span><b>${h.any?sg(h.n[i])+' €':'–'}</b></li>`).join('')}</ol>${cur?'':`<div class="act"><button data-open="${h.t}">${h.full?'Tabelle ansehen':'Weiterspielen'}</button><button data-del="${h.t}">${del==h.t?'Wirklich löschen?':'Löschen'}</button></div>`}</details>`}).join('');
 }
 function put(h){g.names=h?[...h.names]:g.names;if(h){g.size=h.size;g.deal=h.deal}g.e=h?JSON.parse(JSON.stringify(h.e)):empty();g.f=h?JSON.parse(JSON.stringify(h.f)):empty();g.t=h?h.t:null;show();list()}
 function show(){P.forEach(i=>$('n'+i).value=g.names[i]);$('s'+g.size).checked=$('g'+g.deal).checked=true;heads();table()}
@@ -131,11 +130,7 @@ function bill(e,f,any,full){
   const l=e.map(v=>Math.round(v*100)),n=P.map(i=>w[i]-l[i]),x=P.map(i=>raw[i]-l[i]),rk=x.map(v=>1+x.filter(y=>y>v+.01).length);
   $('ah').textContent=full?'Finale Abrechnung':'Abrechnung, Zwischenstand';
   for(const i of P){$('ap'+i).textContent=any?rk[i]+'.':'–';$('ap'+i).className=any&&rk[i]==1?'lo':'';$('aw'+i).textContent=any?sg(w[i]):'–';$('al'+i).textContent=sg(-l[i]);$('ar'+i).textContent=any?sg(n[i]):'–'}
-  let h='<h2>Wer zahlt wem?</h2>';const pays=[];
-  if(!full)h+='<p>Steht hier, sobald alle Runden aufgehen: 4 € oben, 230 Punkte unten.</p>';
-  else{const b=[...n];let q='';for(let k=0;k<8;k++){const a=b.indexOf(Math.min(...b)),z=b.indexOf(Math.max(...b)),x=Math.min(-b[a],b[z]);if(x<=0)break;b[a]+=x;b[z]-=x;pays.push([a,z,x]);q+=`<p>${nm(a)} zahlt ${nm(z)} <b>${eur(x/100)} €</b></p>`}h+=q||'<p>Niemand, alle sind quitt.</p>'}
-  $('pay').innerHTML=h;
-  last={n,rk,any,full,pays};
+  last={n,rk,any,full};
 }
 // Geber: im Uhrzeigersinn, also eine Spalte weiter pro Runde, durchgehend bis in die Stichrunden
 const dealers=()=>{const n=g.size*5;for(const k of['e','f'])for(let r=0;r<n;r++){const d=$(k+'g'+r);if(d)d.textContent='Gibt: '+(g.names[(g.deal+r+(k=='f'?n:0))%4].trim()||'Sp. '+((g.deal+r+(k=='f'?n:0))%4+1))}};
