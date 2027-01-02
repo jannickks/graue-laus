@@ -59,11 +59,18 @@ tbody small{display:block;font-size:13px;color:var(--soft)}tbody small.gv{color:
 <table><colgroup><col><col><col><col><col></colgroup><thead><tr><th>Runde</th><th><input id="n0" maxlength="14" placeholder="Name 1" aria-label="Name Spieler 1" autocomplete="off" enterkeyhint="next"></th><th><input id="n1" maxlength="14" placeholder="Name 2" aria-label="Name Spieler 2" autocomplete="off" enterkeyhint="next"></th><th><input id="n2" maxlength="14" placeholder="Name 3" aria-label="Name Spieler 3" autocomplete="off" enterkeyhint="next"></th><th><input id="n3" maxlength="14" placeholder="Name 4" aria-label="Name Spieler 4" autocomplete="off" enterkeyhint="next"></th></tr></thead><tbody id="te"></tbody><tbody id="tf"></tbody><tbody id="ta"><tr class="h"><th colspan="5" id="ah">Abrechnung</th></tr><tr class="fin"><th scope="row">Gewonnen</th><td id="aw0"></td><td id="aw1"></td><td id="aw2"></td><td id="aw3"></td></tr><tr class="fin"><th scope="row">Verspielt</th><td id="al0"></td><td id="al1"></td><td id="al2"></td><td id="al3"></td></tr><tr class="sum"><th scope="row">Ergebnis €</th><td id="ar0"></td><td id="ar1"></td><td id="ar2"></td><td id="ar3"></td></tr><tr class="sum pl"><th scope="row">Platz</th><td id="ap0"></td><td id="ap1"></td><td id="ap2"></td><td id="ap3"></td></tr></tbody></table>
 <style>
 #hist{background:var(--card);border-radius:12px;padding:14px 16px;margin-top:14px}#hist h2{font-size:26px}#hist>p{margin:6px 0 0}
-#hist details{border-top:1px solid var(--line);margin-top:10px}#hist summary{cursor:pointer;padding:10px 0;min-height:44px}#hist summary b,#hist summary span{display:block;margin-left:18px;margin-top:-1.45em}#hist summary span{margin-top:0;font-size:15px;color:var(--soft)}
-#hist ol{list-style:none;margin:0;padding:0}#hist li{display:flex;gap:10px;padding:5px 0;font-variant-numeric:tabular-nums}#hist li i{font-style:normal;width:1.6em;font-weight:700}#hist li span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#hist .act{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+#hist .game{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:11px 0;margin:0}#hist .game:first-of-type{margin-top:10px}
+#hist .game span{flex:1}#hist .game b,#hist .game small{display:block}#hist .game small{font-size:15px;color:var(--soft)}#hist .game i{font-style:normal;font-size:24px;color:var(--soft)}
+html:has(#pop[open]){overflow:hidden}
+#pop{width:min(680px,calc(100% - 20px));max-width:none;max-height:min(92vh,92dvh);padding:0;border:0;border-radius:16px;background:var(--card);color:var(--ink);overflow:hidden;box-shadow:0 12px 40px #0008}#pop[open]{display:flex;flex-direction:column}#pop::backdrop{background:#000a}
+#pop header{margin:0;padding:12px 12px 12px 16px;gap:12px}#pop header div{flex:1}#pop h2{font-size:26px}#pop header p{margin:2px 0 0;font-size:15px;color:var(--soft)}
+#pop #zu{width:44px;height:44px;padding:0;border-radius:50%;font-size:22px;line-height:1;flex:none}
+#pop .roll{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#pop table{border-radius:0}#pop thead th{position:sticky;top:0;z-index:1;border-radius:0;font-size:16px}#pop tbody td{padding:9px 2px;font-size:17px}#pop tbody tr:not(.h):not(.sum):not(.mid) th{padding-block:7px}
+#pop .act{display:flex;gap:8px;padding:14px 16px 16px}#pop .act button{flex:1}
 </style>
 <section id="hist"></section>
+<dialog id="pop" aria-labelledby="popt"></dialog>
 <p class="note"><b>Oben:</b> Jede Runde ergibt 4 €.<br><b>Unten:</b> Jede Runde ergibt 230 Punkte, die wenigsten Punkte gewinnen.<br><b>Gewinn:</b> 25, 10, 5 und 0 €, bei der kleinen die Hälfte.<br><b>Zum Zählen:</b> Der letzte Stich ist ebenfalls 10 Punkte.</p>
 </main>
 <div id="bar" aria-hidden="true"><span>Runde</span><span id="b0"></span><span id="b1"></span><span id="b2"></span><span id="b3"></span></div>
@@ -110,17 +117,30 @@ function keep(force){
   hist.sort((a,b)=>b.t-a.t);store();
 }
 function store(){try{localStorage.setItem(HK,JSON.stringify(hist))}catch(e){}list()}
+const when=h=>{const d=new Date(h.t);return d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})+', '+d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr'};
+const who=h=>i=>esc(h.names[i].trim()||'Spieler '+(i+1));
+const info=h=>(h.size==2?'Große':'Kleine')+', '+(h.full?'gewonnen: '+P.filter(i=>h.rk[i]==1).map(who(h)).join(' und '):'nicht zu Ende gespielt');
 function list(){
-  const open=[...document.querySelectorAll('#hist details[open]')].map(d=>d.dataset.t);
-  $('hist').innerHTML='<h2>Meine Spiele</h2>'+(hist.length?'':'<p>Noch keine. Fertige Spiele erscheinen hier mit Datum.</p>')+hist.map(h=>{
-    const N=i=>esc(h.names[i].trim()||'Spieler '+(i+1)),d=new Date(h.t),o=[...P].sort((a,b)=>h.rk[a]-h.rk[b]),cur=h.t==g.t;
-    return `<details data-t="${h.t}" ${open.includes(String(h.t))?'open':''}><summary><b>${d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric'})}, ${d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr</b><span>${h.size==2?'Große':'Kleine'}, ${h.full?'gewonnen: '+o.filter(i=>h.rk[i]==1).map(N).join(' und '):'nicht zu Ende gespielt'}${cur?', steht gerade oben':''}</span></summary><ol>${o.map(i=>`<li><i>${h.any?h.rk[i]+'.':'–'}</i><span>${N(i)}</span><b>${h.any?sg(h.n[i])+' €':'–'}</b></li>`).join('')}</ol>${cur?'':`<div class="act"><button data-open="${h.t}">${h.full?'Tabelle ansehen':'Weiterspielen'}</button><button data-del="${h.t}">${del==h.t?'Wirklich löschen?':'Löschen'}</button></div>`}</details>`}).join('');
+  $('hist').innerHTML='<h2>Meine Spiele</h2>'+(hist.length?'':'<p>Noch keine. Fertige Spiele erscheinen hier mit Datum.</p>')+hist.map(h=>`<button class="game" data-open="${h.t}"><span><b>${when(h)}</b><small>${info(h)}${h.t==g.t?', steht gerade oben':''}</small></span><i aria-hidden="true">›</i></button>`).join('');
+}
+// Vergangenes Spiel: reine Ansicht ohne Eingabefelder
+let seen=null;
+function look(h){
+  seen=h;del=null;const n=h.size*5,N=who(h),tr=(c,l,v,m)=>`<tr class="${c}"><th scope="row">${l}</th>${P.map(i=>`<td class="${m&&m(i)?'lo':''}">${v(i)}</td>`).join('')}</tr>`;
+  const S=(k,a,z)=>P.map(c=>h[k].slice(a,z).reduce((x,v)=>x+(num(v[c])||0),0)),gv=r=>`<small class="gv">Gibt: ${N((h.deal+r)%4)}</small>`,val=(k,r)=>i=>esc(h[k][r][i].trim())||'–';
+  const e=S('e',0,n),f=S('f',0,n),low=a=>i=>a[i]==Math.min(...a),any=h.any;let a='',b=head('Graue Laus');
+  for(let r=0;r<n;r++){if(r%5==0)a+=head(n==5?'Runden':(r?'Zweiter':'Erster')+' Durchgang');a+=tr('',T[r%5]+gv(r),val('e',r));if(n==10&&r%5==4){const d=S('e',r-4,r+1);a+=tr('mid',(r==4?'Erster':'Zweiter')+' Durchgang',i=>eur(d[i]))}b+=tr('','Runde '+(r+1)+gv(r+n),val('f',r))}
+  const l=e.map(v=>Math.round(v*100));
+  $('pop').innerHTML=`<header><div><h2 id="popt">${when(h)}</h2><p>${info(h)}</p></div><button id="zu" aria-label="Schließen">✕</button></header><div class="roll"><table><colgroup><col><col><col><col><col></colgroup><thead><tr><th>Runde</th>${P.map(i=>`<th>${N(i)}</th>`).join('')}</tr></thead><tbody>${a}${tr('sum','Gesamt €',i=>eur(e[i]),low(e))}${b}${tr('sum','Gesamt Punkte',i=>f[i].toLocaleString('de-DE'),any?low(f):0)}${head(h.full?'Finale Abrechnung':'Abrechnung, Zwischenstand')}${tr('fin','Gewonnen',i=>any?sg(h.n[i]+l[i]):'–')}${tr('fin','Verspielt',i=>sg(-l[i]))}${tr('sum','Ergebnis €',i=>any?sg(h.n[i]):'–')}${tr('sum pl','Platz',i=>any?h.rk[i]+'.':'–',i=>any&&h.rk[i]==1)}</tbody></table>${h.t==g.t?'':`<div class="act">${h.full?'':'<button id="weiter">Weiterspielen</button>'}<button id="weg">Löschen</button></div>`}</div>`;
+  if(!$('pop').open)$('pop').showModal();
 }
 function put(h){g.names=h?[...h.names]:g.names;if(h){g.size=h.size;g.deal=h.deal}g.e=h?JSON.parse(JSON.stringify(h.e)):empty();g.f=h?JSON.parse(JSON.stringify(h.f)):empty();g.t=h?h.t:null;show();list()}
 function show(){P.forEach(i=>$('n'+i).value=g.names[i]);$('s'+g.size).checked=$('g'+g.deal).checked=true;heads();table()}
-$('hist').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.open){const h=hist.find(h=>h.t==b.dataset.open);if(filled())keep(true);put(h);scrollTo(0,0)}
-  if(b.dataset.del){if(del!=b.dataset.del){del=b.dataset.del;list()}else{hist=hist.filter(h=>h.t!=del);del=null;store()}}});
+$('hist').addEventListener('click',e=>{const b=e.target.closest('button'),h=b&&hist.find(h=>h.t==b.dataset.open);if(h)look(h)});
+$('pop').addEventListener('click',e=>{const d=$('pop'),b=e.target.closest('button');
+  if(e.target==d||b?.id=='zu')return d.close();
+  if(b?.id=='weiter'){const h=seen;d.close();if(filled())keep(true);put(h);scrollTo(0,0)}
+  if(b?.id=='weg'){if(!del){del=seen.t;b.textContent='Wirklich löschen?'}else{hist=hist.filter(h=>h.t!=del);del=null;d.close();store()}}});
 const WIN=[2500,1000,500,0],esc=s=>s.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),nm=i=>esc(g.names[i].trim()||'Spieler '+(i+1));
 const sg=v=>(v>0?'+':v<0?'\u2212':'')+eur(Math.abs(v)/100);
 // Gleichstand: die Gewinne der betroffenen Plätze werden geteilt, Restcent an den Ersten
